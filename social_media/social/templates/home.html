@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Social Media</title>
+    <style>
+        body{
+            margin:0;
+            background:#f0f2f5;
+            font-family:Arial;
+        }
+
+        .container{
+            width:700px;
+            margin:auto;
+            padding:20px;
+        }
+
+        .card{
+            background:white;
+            padding:20px;
+            margin-bottom:20px;
+            border-radius:12px;
+            box-shadow:0 0 10px rgba(0,0,0,0.1);
+        }
+
+        textarea, input[type=text]{
+            width:95%;
+            padding:10px;
+            border-radius:8px;
+            border:1px solid #ccc;
+        }
+
+        button{
+            padding:8px 16px;
+            background:#1877f2;
+            color:white;
+            border:none;
+            border-radius:6px;
+            cursor:pointer;
+        }
+
+        h1{
+            text-align:center;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Social Media App</h1>
+    <a href="/logout/">
+    <button>Logout</button>
+    </a>
+    <div class="card">
+        <h2>Users</h2>
+        {% for user_obj in users %}
+            <div>
+                <b>{{ user_obj.username }}</b>
+
+                <form method="POST" style="display:inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="target_id" value="{{ user_obj.id }}">
+                    <button name="follow_btn" type="submit">Follow</button>
+                </form>
+
+                <p>Followers:
+                {% for follow in follows %}
+                    {% if follow.following.id == user_obj.id %}
+                        👤
+                    {% endif %}
+                {% endfor %}
+                </p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <form method="POST">
+            {% csrf_token %}
+            <textarea name="content" placeholder="Write a post"></textarea>
+            <br><br>
+            <button name="post_btn" type="submit">Post</button>
+        </form>
+    </div>
+
+    {% for post in posts %}
+    <div class="card">
+        <h3>{{ post.user.username }}</h3>
+        <p>{{ post.content }}</p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="post_id" value="{{ post.id }}">
+            <button name="like_btn" type="submit">Like</button>
+        </form>
+
+        <p>Likes:
+        {% for like in likes %}
+            {% if like.post.id == post.id %}
+                ❤️
+            {% endif %}
+        {% endfor %}
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="post_id" value="{{ post.id }}">
+            <input type="text" name="comment" placeholder="Write comment">
+            <button name="comment_btn" type="submit">Comment</button>
+        </form>
+
+        {% for comment in comments %}
+            {% if comment.post.id == post.id %}
+                <p><b>{{ comment.user.username }}</b>: {{ comment.text }}</p>
+            {% endif %}
+        {% endfor %}
+    </div>
+    {% endfor %}
+</div>
+</body>
+</html>
